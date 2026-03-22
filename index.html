@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fotoskolen">
+<title>Fotoskolen — Signe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;-webkit-text-size-adjust:100%}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#F6F1E9;color:#1C160E;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+textarea,input{font-family:inherit}
+img{display:block;max-width:100%}
+
+/* ── TOKENS ── */
+:root{
+  --gold:#C98A0C; --goldlt:#FFF8EC; --goldbr:#EACF88;
+  --dark:#1C160E; --mid:#7A6A54; --muted:#A09080;
+  --green:#7BAF44; --text:#2A1F0E; --subtle:#9A8870;
+  --bg:#F6F1E9; --card:#fff; --border:#E8E0D0;
+  --r-sm:10px; --r-md:14px; --r-lg:18px;
+}
+
+/* ── SPLASH ── */
+#splash{
+  position:fixed;inset:0;background:#1C160E;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:2.5rem 2rem;z-index:999;
+  transition:opacity .4s ease;overflow-y:auto;
+}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-badge{
+  display:inline-block;font-size:11px;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);background:rgba(201,138,12,.15);
+  padding:4px 14px;border-radius:99px;margin-bottom:18px;
+}
+.splash-h1{font-family:'Playfair Display',serif;font-size:42px;color:#F6F1E9;line-height:1.1;margin-bottom:10px}
+.splash-h1 em{color:var(--gold);font-style:italic}
+.splash-p{font-size:15px;color:#9A8870;line-height:1.85;max-width:340px;margin:0 auto 30px}
+.splash-p strong{color:var(--gold)}
+.splash-btn{
+  background:var(--gold);color:#1C160E;border:none;
+  border-radius:14px;padding:15px 38px;font-size:17px;font-weight:500;
+  transition:opacity .15s;
+}
+.splash-btn:active{opacity:.8}
+
+/* ── HOME ── */
+#home{display:none;max-width:820px;margin:0 auto;padding:22px 16px 80px}
+.home-top{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:10px}
+.home-greeting{font-size:13px;color:var(--subtle);margin-bottom:3px}
+.home-title{font-family:'Playfair Display',serif;font-size:28px;line-height:1.1}
+.home-title em{color:var(--gold);font-style:italic}
+.home-sub{font-size:12px;color:var(--mid);margin-top:3px}
+.home-pct{font-family:'Playfair Display',serif;font-size:30px;color:var(--gold);line-height:1;text-align:right}
+.home-pct-lbl{font-size:11px;color:var(--subtle);text-align:right}
+.prog-track{height:4px;background:var(--border);border-radius:99px;overflow:hidden;margin-bottom:20px}
+.prog-fill{height:4px;background:var(--gold);border-radius:99px;transition:width .6s ease}
+
+/* ── MODULE GRID ── */
+.mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:400px){.mod-grid{grid-template-columns:1fr}}
+.mc{background:var(--card);border-radius:var(--r-lg);overflow:hidden;border:1.5px solid var(--border);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.mc:active{opacity:.88}
+.mc.done{border-color:var(--green)}
+.mc-thumb{height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mc-num-big{font-family:'Playfair Display',serif;font-size:34px;font-weight:600;color:rgba(255,255,255,.2);line-height:1}
+.mc-title-thumb{font-family:'Playfair Display',serif;font-size:13px;color:rgba(255,255,255,.9);margin-top:-4px}
+.mc-body{padding:9px 13px 13px}
+.mc-num{font-size:9px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.mc-title{font-family:'Playfair Display',serif;font-size:15px;line-height:1.2}
+.mc-sub{font-size:11px;color:var(--mid);margin-top:2px}
+.mc-prog-row{display:flex;align-items:center;gap:6px;margin-top:7px}
+.mc-pbar{flex:1;height:3px;background:var(--border);border-radius:99px;overflow:hidden}
+.mc-pfill{height:3px;border-radius:99px;transition:width .4s}
+.mc-plbl{font-size:10px;color:var(--mid)}
+.done-badge{position:absolute;top:9px;right:9px;background:var(--green);color:#fff;font-size:10px;font-weight:500;padding:2px 9px;border-radius:99px}
+
+/* ── MODULE SCREEN ── */
+#modscreen{display:none;min-height:100vh;background:var(--bg)}
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(246,241,233,.94);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;padding:12px 16px;
+}
+.back-btn{background:none;border:none;color:var(--gold);font-size:15px;font-weight:500;padding:3px 0;flex-shrink:0}
+.topbar-title{font-family:'Playfair Display',serif;font-size:16px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.topbar-badge{font-size:12px;color:var(--mid);background:var(--border);padding:3px 10px;border-radius:99px;flex-shrink:0}
+.mod-body{max-width:820px;margin:0 auto;padding:20px 16px 80px}
+
+/* ── PERSONAL INTRO ── */
+.signe-intro{
+  background:var(--goldlt);border:1.5px solid var(--goldbr);
+  border-radius:var(--r-md);padding:13px 16px;margin-bottom:26px;
+  font-size:15px;line-height:1.8;color:#3D2B0E;
+}
+
+/* ── SECTIONS ── */
+.section{margin-bottom:30px}
+.section-h2{
+  font-family:'Playfair Display',serif;font-size:20px;color:var(--dark);
+  margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--gold);
+}
+.section p{font-size:15px;line-height:1.85;color:var(--text);margin-bottom:10px}
+.section p:last-child{margin-bottom:0}
+.section p strong{font-weight:500}
+
+/* ── PHOTOS ── */
+.photo-box{margin:14px 0;border-radius:var(--r-md);overflow:hidden;background:#DDD5C2;border:1px solid var(--border)}
+.photo-box img{width:100%;height:230px;object-fit:cover}
+.photo-cap{padding:8px 14px;background:var(--dark);color:#D4C9B0;font-size:12px;line-height:1.6}
+.photo-cap strong{color:var(--gold)}
+.compare{display:grid;grid-template-columns:1fr 1fr;margin:14px 0;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border)}
+.compare-side img{width:100%;height:180px;object-fit:cover;display:block}
+.compare-lbl{padding:6px 10px;background:var(--dark);color:#D4C9B0;font-size:11px;font-weight:500;text-align:center}
+
+/* ── CONCEPT CARDS ── */
+.concept-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.cc{background:var(--card);border-radius:var(--r-sm);padding:11px 8px;text-align:center;border:1px solid var(--border)}
+.cc-val{font-family:'Playfair Display',serif;font-size:20px;color:var(--gold);display:block;margin-bottom:3px}
+.cc-lbl{font-size:11px;color:var(--mid);line-height:1.4;display:block}
+
+/* ── TIP ── */
+.tip{background:var(--goldlt);border-left:3px solid var(--gold);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:10px 14px;margin:12px 0;font-size:14px;line-height:1.7;color:#3D2B0E}
+.tip::before{content:"💡 Tip: ";font-weight:500;color:var(--gold)}
+
+/* ── STORY GRID ── */
+.story-grid{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);gap:0}
+.story-panel img{width:100%;height:130px;object-fit:cover;display:block}
+.story-lbl{padding:6px 8px;background:var(--dark);color:var(--gold);font-size:10px;font-weight:500;text-align:center}
+
+/* ── TASKS ── */
+.tasks-card{background:var(--card);border-radius:var(--r-lg);border:1.5px solid var(--border);padding:18px;margin-top:14px}
+.tasks-hd{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.tasks-hd h3{font-family:'Playfair Display',serif;font-size:18px;flex:1}
+.task-row{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid #F0EBE0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.task-row:last-of-type{border-bottom:none;padding-bottom:0}
+.task-check{width:23px;height:23px;border:2px solid #D4C9B2;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px;font-size:12px;color:#fff}
+.task-row.done .task-check{background:var(--green);border-color:var(--green)}
+.task-txt{flex:1;font-size:14px;line-height:1.6;color:var(--text);transition:color .2s}
+.task-row.done .task-txt{color:var(--muted);text-decoration:line-through}
+.tag{font-size:10px;font-weight:500;padding:2px 8px;border-radius:99px;flex-shrink:0;align-self:flex-start;margin-top:3px;white-space:nowrap}
+.tag-b{background:#F0EBE0;color:#7A6A54}
+.tag-p{background:#E6F1FB;color:#185FA5}
+.tag-d{background:#FAEEDA;color:#854F0B}
+.done-cheer{text-align:center;padding:18px 0 4px;display:none}
+.done-cheer.show{display:block}
+.done-cheer-icon{font-size:32px;margin-bottom:5px}
+.done-cheer h4{font-family:'Playfair Display',serif;font-size:18px;color:var(--green);margin-bottom:3px}
+.done-cheer p{font-size:13px;color:var(--mid)}
+
+/* ── NOTES ── */
+.notes-card{background:var(--card);border-radius:var(--r-lg);border:1.5px solid var(--border);padding:18px;margin-top:12px}
+.notes-card h3{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:6px}
+.notes-intro{font-size:13px;color:var(--mid);margin-bottom:10px;line-height:1.6}
+.notes-area{width:100%;min-height:108px;font-size:14px;line-height:1.7;color:var(--dark);background:var(--bg);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 13px;resize:vertical;outline:none;transition:border-color .15s}
+.notes-area:focus{border-color:var(--gold)}
+.notes-area::placeholder{color:#B0A090}
+.notes-saved{font-size:12px;color:var(--green);margin-top:4px;min-height:1.2em;opacity:0;transition:opacity .3s}
+.notes-saved.show{opacity:1}
+.notes-btns{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.btn-save{background:var(--dark);color:#F6F1E9;border:none;border-radius:var(--r-sm);padding:9px 16px;font-size:13px;font-weight:500}
+.btn-share{background:transparent;color:var(--gold);border:1.5px solid var(--gold);border-radius:var(--r-sm);padding:9px 16px;font-size:13px;font-weight:500}
+.btn-save:active,.btn-share:active{opacity:.75}
+.notes-privacy{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}
+
+/* ── BOTTOM NAV ── */
+.mod-nav{display:flex;gap:10px;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+.nav-prev{background:transparent;border:1.5px solid var(--gold);color:var(--gold);border-radius:12px;padding:10px 20px;font-size:14px;font-weight:500}
+.nav-next{background:var(--dark);border:1.5px solid var(--dark);color:#F6F1E9;border-radius:12px;padding:10px 20px;font-size:14px;font-weight:500}
+.nav-prev:disabled,.nav-next:disabled{opacity:.25;cursor:not-allowed}
+.nav-prev:not(:disabled):active,.nav-next:not(:disabled):active{opacity:.75}
+</style>
+</head>
+<body>
+
+<!-- ═══════ SPLASH ═══════ -->
+<div id="splash">
+  <svg width="90" height="62" viewBox="0 0 120 80" style="opacity:.4;margin-bottom:22px">
+    <ellipse cx="60" cy="46" rx="32" ry="20" fill="#C98A0C" opacity=".8"/>
+    <ellipse cx="38" cy="30" rx="14" ry="11" fill="#C98A0C" opacity=".8"/>
+    <line x1="32" y1="32" x2="36" y2="20" stroke="#C98A0C" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="46" y1="65" x2="40" y2="80" stroke="#C98A0C" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="57" y1="66" x2="52" y2="80" stroke="#C98A0C" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="72" y1="65" x2="76" y2="80" stroke="#C98A0C" stroke-width="4.5" stroke-linecap="round"/>
+    <line x1="82" y1="63" x2="88" y2="80" stroke="#C98A0C" stroke-width="4.5" stroke-linecap="round"/>
+  </svg>
+  <div class="splash-badge">Din personlige kursus</div>
+  <h1 class="splash-h1">Hej <em>Signe</em>!</h1>
+  <p class="splash-p">
+    Velkommen til <strong>Fotoskolen</strong>. Her lærer du at tage billeder der gør folk stumme — af heste, natur og alt det du elsker.<br><br>
+    Du har adgang til to fantastiske kameraer. Nu mangler du bare at lære at bruge dem rigtigt.
+  </p>
+  <button class="splash-btn" onclick="startApp()">Jeg er klar — start! →</button>
+</div>
+
+<!-- ═══════ HOME ═══════ -->
+<div id="home">
+  <div class="home-top">
+    <div>
+      <div class="home-greeting">Hej Signe 👋</div>
+      <div class="home-title">Foto<em>skolen</em></div>
+      <div class="home-sub">6 moduler · iPhone og Nikon D800</div>
+    </div>
+    <div>
+      <div class="home-pct" id="home-pct">0%</div>
+      <div class="home-pct-lbl">gennemført</div>
+    </div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="home-prog" style="width:0%"></div></div>
+  <div class="mod-grid" id="mod-grid"></div>
+</div>
+
+<!-- ═══════ MODULE ═══════ -->
+<div id="modscreen">
+  <div class="topbar">
+    <button class="back-btn" onclick="goHome()">← Hjem</button>
+    <div class="topbar-title" id="tb-title"></div>
+    <div class="topbar-badge" id="tb-badge"></div>
+  </div>
+  <div class="mod-body" id="mod-body"></div>
+</div>
+
+<script>
+// ─── PEXELS PHOTO URLS ────────────────────────────────────────────────────
+const PX = (id, w=800) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+
+const PHOTOS = {
+  // Module 1 – Composition
+  thirdRule:    PX(1386604),   // landscape, clear horizon in lower third
+  leadLines:    PX(1252869),   // road vanishing to horizon
+  stableCorridor: PX(1126384),// stable/barn interior aisle
+  frameInFrame: PX(590478),   // window with view beyond
+  cleanBgHorse: PX(3621532),  // horse portrait clean BG
+  // Module 2 – Light
+  goldenHour:   PX(36437),    // golden sunrise meadow warm light
+  goldenHorse:  PX(635499),   // horse in golden field evening
+  silhouette:   PX(1261204),  // human silhouette at sunset
+  hardLight:    PX(220453),   // portrait harsh midday sun shadows
+  softLight:    PX(247431),   // portrait soft diffused light overcast
+  // Module 3 – Aperture
+  bokehFlower:  PX(36764),    // flower sharp, background blurred bokeh
+  horsePortBokeh: PX(2220284),// horse head portrait bokeh background
+  allSharpLandscape: PX(1382994), // mountain landscape everything sharp
+  // Module 4 – Shutter speed
+  frozenSplash: PX(248771),   // frozen water droplets 1/2000
+  horseGallopFrozen: PX(52500), // horse galloping frozen motion
+  motionBlurRunner: PX(2098827),// runner motion blur
+  panningCyclist: PX(1564506),// panning shot cyclist sharp subject blurred bg
+  // Module 5 – Horses
+  horseEye:     PX(1459495),  // extreme close up horse eye
+  horseEye2:    PX(7622240),  // horse eye detail
+  horseLowAngle: PX(3264042), // horse from low dramatic angle
+  horseMuzzle:  PX(1334605),  // horse nose/muzzle close detail
+  horseGallop:  PX(1996343),  // horse galloping legs in air
+  horseRider:   PX(2889030),  // rider and horse together
+  // Module 6 – Story
+  storyWide:    PX(1126384),  // wide stable interior
+  storyMid:     PX(2889030),  // mid shot rider+horse
+  storyClose:   PX(7622240),  // close eye detail
+  reportage:    PX(1181467),  // behind the scenes photographer
+};
+
+// ─── DATA ────────────────────────────────────────────────────────────────
+const MODS = [
+{
+  id:0, num:"Modul 1", title:"Komposition", sub:"Byg et stærkt billede", color:"#4A7FA8",
+  signe:"Signe, i ridning planlægger du hele tiden din hests placering i banen — du tænker fremad og styrer mod det. Det er <em>præcis</em> det samme i fotografi. Inden du trykker på udløseren, brug ét enkelt sekund på at kigge hele billedet igennem. Det sekund er forskellen på et snapshot og et rigtig flot billede.",
+  tasks:[
+    {id:"1a",text:"Tag 3 billeder i stalden med tredjedelsreglen — slå gitter til i kamera-appen",tag:"b"},
+    {id:"1b",text:"Find en ledende linje (stallgang, hegn, ridespor) og brug den aktivt",tag:"b"},
+    {id:"1c",text:"Fotografér SAMME motiv fra 3 vinkler: knæhøjde, normalt og oppefra",tag:"b"},
+    {id:"1d",text:"Tag ét billede med rodet baggrund og ét med ren baggrund — sammenlign!",tag:"b"},
+    {id:"1e",text:"Ramme i ramme: brug staldporten eller et vindue som ramme om din hest",tag:"b"},
+  ],
+  html:()=>`
+<div class="section">
+  <h2 class="section-h2">Tredjedelsreglen</h2>
+  <p>Forestil dig at billedet er delt op i et 3×3 gitter. Placer dit motiv langs gitterlinjerne — helst i et af de <strong>fire skæringspunkter</strong>. Det giver et dynamisk og levende billede. Midtplacering virker statisk og kedeligt.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.thirdRule}" alt="Tredjedelsreglen — horisont i nedre tredjedel" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Tredjedelsreglen:</strong> Horisonten ligger langs den nedre gitterlinje — ikke midt i billedet. Det giver luft og drama til himlen. Slå gitter til: iPhone → Indstillinger → Kamera → Gitter.</div>
+  </div>
+  <p class="tip">Øv dig med at placere motivet OFF-center. Første gang det føles forkert — men billedet ser rigtigere ud!</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Ledende linjer</h2>
+  <p>Linjer i billedet trækker øjet mod motivet. En vej, sti, hegn — eller en stallgang! Linjer skaber dybde og giver fornemmelsen af at man er på vej ind i billedet.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.leadLines}" alt="Vej der forsvinder i horisonten — ledende linje" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Ledende linje:</strong> Vejen trækker øjet fra forgrunden direkte mod horisonten. Prøv det i stalden: stå i enden af stallgangen og fotografér ned ad den — hesten i bunden bliver motivet.</div>
+  </div>
+  <div class="photo-box">
+    <img src="${PHOTOS.stableCorridor}" alt="Stald korridor — ledende linjer" style="height:190px" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Stallgangen:</strong> Linjerne i loft, gulv og vægge konvergerer mod lyskilden i bunden. En perfekt ledende linje du har adgang til hver dag!</div>
+  </div>
+  <p class="tip">Ledende linjer behøver ikke være rette! En buet sti eller ridebane-indhegning giver faktisk et mere interessant billede end en helt ret linje.</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Ramme i ramme</h2>
+  <p>Brug naturlige "rammer" i omgivelserne til at indramme dit motiv: en port, et vindue, to træstammer. Det giver billedet dybde og trækker øjet direkte mod motivet.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.frameInFrame}" alt="Vindue som ramme i ramme" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Ramme i ramme:</strong> Vinduet skaber en naturlig ramme om motivet udenfor. Prøv det med staldporten: stå inden for stalden og fotografér ud mod lyset — hesten i marken er perfekt indrammet.</div>
+  </div>
+</div>
+<div class="section">
+  <h2 class="section-h2">Baggrunden er mindst ligeså vigtig</h2>
+  <p>En rodet baggrund ødelægger et ellers perfekt billede. Kig <strong>ALTID</strong> bag dit motiv inden du trykker. Et stolpehegn der stikker ud af hestens hoved — det ødelægger billedet. Tag ét skridt til siden.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.cleanBgHorse}" alt="Hest med ren baggrund" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Ren baggrund:</strong> Enkel baggrund fremhæver hesten fuldstændigt. Find det sted i ridebanen hvor baggrunden er himmel, skov eller et neutralt felt.</div>
+  </div>
+  <p class="tip">Gå ned på knæ — baggrunden bliver måske den åbne himmel i stedet for en rodet stald.</p>
+</div>
+`},
+{
+  id:1, num:"Modul 2", title:"Lys er alt", sub:"Naturlys, timing og farver", color:"#C87020",
+  signe:"Signe, du ved allerede at heste ser smukkest ud om morgenen — friske, med glans i pelsen og fulde af energi. Det er ikke tilfældigt at det <em>også</em> er det bedste tidspunkt at fotografere dem. Lyset tidligt på dagen er blødt, varmt og gyldent. I dette modul lærer du at jage det lys.",
+  tasks:[
+    {id:"2a",text:"Fotografér SAMME motiv morgen, middag og aften — sammenlign farverne og skyggerne",tag:"b"},
+    {id:"2b",text:"Sæt alarm og tag mindst 5 billeder under den gyldne time",tag:"b"},
+    {id:"2c",text:"Tag et silhuet-billede — stå foran vinduet i stalden eller ude ved solnedgang",tag:"b"},
+    {id:"2d",text:"Tag et portræt på en overskyet dag — mærk forskellen fra solskinsdagen",tag:"b"},
+  ],
+  html:()=>`
+<div class="section">
+  <h2 class="section-h2">Den gyldne time</h2>
+  <p>Lige efter solopgang og inden solnedgang er lyset varmt, gyldent og blødt. Skyggerne er lange og dramatiske. Det er <strong>den bedste tid at fotografere</strong> — alt ser bedre ud. Professionelle naturfotografer sætter alarm til kl. 5.30 for at fange det.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.goldenHour}" alt="Gyldne time — morgenlys over mark" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Den gyldne time:</strong> Det lave, varme lys giver tekstur, dybde og stemning som middagslyset aldrig kan matche. Læg mærke til de lange skygger der skaber struktur i billedet.</div>
+  </div>
+  <div class="photo-box">
+    <img src="${PHOTOS.goldenHorse}" alt="Hest i gyldent aftenlys" style="height:190px" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Hest i gyldent lys:</strong> Den samme hest ser fuldstændig anderledes ud i gyldent morgenlys versus midt på dagen. Sæt alarm og mød op i stalden lige efter solopgang.</div>
+  </div>
+  <p class="tip">Solopgangen er absolut værd at stå op til. Stalden er stille, hesten er frisk, og lyset er det bedste du kan ønske dig.</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Silhuetter — modlys som kreativt redskab</h2>
+  <p>Fotografér direkte mod lyset. Kameraet eksponerer til den lyse himmel — og dit motiv foran bliver en dramatisk sort silhuet. En hest og rytter mod solnedgangshimlen er et af de smukkeste billeder du kan tage.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.silhouette}" alt="Silhuet mod solnedgang" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Silhuet-teknikken:</strong> iPhone: tryk og hold på den lyse del af billedet — eksponeringen låses til himlen, og motivet foran bliver automatisk sort. Prøv det med stallvinduet: stå inden for og fotografér mod lyset.</div>
+  </div>
+</div>
+<div class="section">
+  <h2 class="section-h2">Hårdt lys vs. blødt lys</h2>
+  <p>Midt på dagen er lyset hårdt — skarpe, grimme skygger. Overskyet vejr giver blødt, jævnt lys uden hårde skygger. Tænk på overskyet som en <strong>kæmpe naturlig softboks</strong> der dækker hele himlen!</p>
+  <div class="compare">
+    <div class="compare-side">
+      <img src="${PHOTOS.hardLight}" alt="Hårdt sollys" onerror="this.parentElement.style.display='none'">
+      <div class="compare-lbl">Hårdt sollys middag ✗</div>
+    </div>
+    <div class="compare-side">
+      <img src="${PHOTOS.softLight}" alt="Blødt overskyet lys" onerror="this.parentElement.style.display='none'">
+      <div class="compare-lbl">Blødt overskyet lys ✓</div>
+    </div>
+  </div>
+  <p class="tip">Overskyet dage er fotografens bedste ven til portrætter. Skyerne diffuserer lyset perfekt — ingen hårde skygger overhovedet.</p>
+</div>
+`},
+{
+  id:2, num:"Modul 3", title:"Blænde", sub:"Dybdeskarphed og bokeh — D800", color:"#3D6E28",
+  signe:"Signe, nu tager vi det store skridt over på din papas <em>Nikon D800</em>! Det kan virke overvældende med alle knapperne — men vi starter med ét enkelt begreb: blænden. Når du forstår blænden, begynder du at se billeder på en helt ny måde. Det er det der adskiller D800 fra en iPhone.",
+  tasks:[
+    {id:"3a",text:"Fotografér din hest med f/2.8 i Av-mode — se baggrunden bli smukt uskarp (bokeh!)",tag:"d"},
+    {id:"3b",text:"Tag SAMME billede med f/11 — hvad ændrer sig?",tag:"d"},
+    {id:"3c",text:"Portræt med f/2.8 — fokusér PRÆCIS på øjet nærmest kameraet. Ingen undtagelser!",tag:"d"},
+    {id:"3d",text:"Landskabsbillede med f/16 — alt fra forgrund til baggrund skal være skarpt",tag:"d"},
+  ],
+  html:()=>`
+<div class="section">
+  <h2 class="section-h2">Hvad er blænde?</h2>
+  <p>Blænden er en justerbar åbning inde i objektivet — præcis som pupillen i dit øje der udvider sig i mørke og trækker sig sammen i lys. Den styrer to ting: <strong>mængden af lys</strong> og <strong>hvad der er skarpt</strong> i billedet.</p>
+  <div class="concept-row">
+    <div class="cc"><span class="cc-val">f/1.8</span><span class="cc-lbl">Åben — kun motivet skarpt</span></div>
+    <div class="cc"><span class="cc-val">f/5.6</span><span class="cc-lbl">Mellemvej</span></div>
+    <div class="cc"><span class="cc-val">f/16</span><span class="cc-lbl">Lukket — alt skarpt</span></div>
+  </div>
+  <p class="tip">Huskeregel: <strong>lille f-tal = stor åbning</strong>. f/1.8 er MEGET mere åben end f/16. Brug Av-mode på D800 (drejehjulet til A) — du vælger blænden, kameraet klarer resten.</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Bokeh — den smukke uskarpe baggrund</h2>
+  <p>Den drømmende uskarpe baggrund du ser i professionelle portrætter hedder <em>bokeh</em> (udtales boh-KAY, fra japansk). Du opnår den med lav blænde: f/1.8, f/2.8 eller f/4. Bokeh fremhæver motivet og er umulig at opnå med en telefon.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.bokehFlower}" alt="Blomst med klassisk bokeh f/2.8" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>f/2.8 — bokeh:</strong> Blomsten i forgrunden er knivskarp. Baggrunden er smukt uskarp med de karakteristiske boblede cirkler. Prøv det med din hests øje som motiv!</div>
+  </div>
+  <div class="photo-box">
+    <img src="${PHOTOS.horsePortBokeh}" alt="Hest portræt med bokeh baggrund" style="height:200px" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Hestens hoved med bokeh:</strong> Hestens ansigt er skarpt — baggrunden er en blød, grøn masse. Det professionelle look som kun et spejlreflekskamera kan give.</div>
+  </div>
+  <p class="tip">Vil du have endnu mere bokeh? Gå tættere på motivet og hold baggrunden langt bagved. Jo større afstand → jo mere sløret baggrund!</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Alt skarpt — f/16</h2>
+  <p>Høj blænde (f/11, f/16) bruges til landskaber og scener hvor du vil have alt skarpt — fra det nære forgrund til det fjerne baggrund.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.allSharpLandscape}" alt="Landskab alt skarpt f/16" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>f/16 — alt skarpt:</strong> Fra stenene i forgrunden til bjergene i horisonten er alt knivskarp. Perfekt til at vise ridebanen og stalden i ét billede.</div>
+  </div>
+</div>
+`},
+{
+  id:3, num:"Modul 4", title:"Lukkertid", sub:"Frys bevægelse eller skab fart", color:"#1A5C9A",
+  signe:"Signe, heste bevæger sig hurtigt — et galopskridt tager under 0,1 sekund. Lukkertiden lader dig bestemme: vil du <em>fryse</em> bevægelsen til et knivskarp skulpturelt øjeblik? Eller lade den sløre til et kunstværk af fart og energi? Det kreative valg er nu dit.",
+  tasks:[
+    {id:"4a",text:"Fotografér hest i trav med 1/800 i Tv-mode — frys bevægelsen fuldstændigt",tag:"d"},
+    {id:"4b",text:"Tag SAMME billede med 1/60 — observer bevægelses-sløret i benene",tag:"d"},
+    {id:"4c",text:"Prøv panning: følg en ridende med kameraet og brug 1/125. Tag mindst 20 forsøg!",tag:"d"},
+    {id:"4d",text:"Frys et spring med 1/1000 — fang hesten præcis øverst i springet",tag:"d"},
+  ],
+  html:()=>`
+<div class="section">
+  <h2 class="section-h2">Hurtig lukkertid — frys bevægelsen</h2>
+  <p>En hurtig lukkertid (1/500, 1/1000, 1/2000 sekund) fryser al bevægelse fuldstændigt. En galoperende hest med alle fire ben i luften — knivskarp. Et øjeblik det menneskelige øje aldrig ser.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.frozenSplash}" alt="Fryst vandstænk 1/2000" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>1/2000 sekund:</strong> Intet er sløret — hvert eneste vanddråbe er frosset i luften. Det samme sker med en hests hove og manke i fuld galop: et øjeblik der kun lever i fotografiet.</div>
+  </div>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseGallopFrozen}" alt="Hest galop alle ben i luften" style="height:200px" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Hest i galop:</strong> Alle fire ben er i luften på én gang — det sker kortvarigt i hvert galopspring. Brug burst-mode (hold udløseren inde) og vælg bagefter det bedste.</div>
+  </div>
+  <div class="concept-row">
+    <div class="cc"><span class="cc-val">1/2000</span><span class="cc-lbl">Fuld galop fryses</span></div>
+    <div class="cc"><span class="cc-val">1/800</span><span class="cc-lbl">Trav og galop</span></div>
+    <div class="cc"><span class="cc-val">1/60</span><span class="cc-lbl">Bevægelses-slør</span></div>
+  </div>
+  <p class="tip">Brug Tv-mode på D800 (drejehjulet til S). Du vælger lukkertiden, kameraet vælger blænden. Start med 1/800.</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Bevægelses-slør — kunstværk af fart</h2>
+  <p>En langsom lukkertid (1/30–1/60) slører bevægelsen til smukke spor. Hestens ben og man kan sløres til et udtryk for ren fart og energi.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.motionBlurRunner}" alt="Bevægelses-slør motion blur" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Bevægelses-slør:</strong> Sløringen fortæller historien om fart og dynamik på en måde et fryst billede ikke kan. Hold kameraet helt stille — hvil armene mod et hegn eller støt mod noget.</div>
+  </div>
+</div>
+<div class="section">
+  <h2 class="section-h2">Panning — den avancerede teknik</h2>
+  <p>Følg motivet med kameraet mens du trykker. Resultatet: motivet er skarpt, baggrunden er sløret til vandrette fartlinjer. Det er det sværeste og smukkeste.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.panningCyclist}" alt="Panning teknik — cyklist" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Panning med 1/125:</strong> Motivet er skarpt fordi kameraet følger det — baggrunden sløres til vandrette linjer der viser fart. Brug præcis samme teknik til hest og rytter.</div>
+  </div>
+  <p class="tip">Følg hestens bevægelse jævnt fra side til side — præcis som du følger en bold med øjnene. 20 forsøg er normalt. Giv ikke op!</p>
+</div>
+`},
+{
+  id:4, num:"Modul 5", title:"Heste & Ridehallen", sub:"Dit personlige specialmodul", color:"#6B4218",
+  signe:"Signe, dette er <em>dit</em> modul. Du kender din hest bedre end nogen professionel fotograf nogensinde vil. Du ved hvornår hun er i godt humør, hvornår hun hopper højest, hvornår hun er smukkest. Det er din hemmelige fordel — brug den!",
+  tasks:[
+    {id:"5a",text:"Nærbillede af din hests øje — øjet skal fylde hele billedet. Fokusér præcis!",tag:"b"},
+    {id:"5b",text:"5 detalje-billeder fra stalden: hov, mundstykke, strøelse, sadel og en hånd der striger",tag:"b"},
+    {id:"5c",text:"Portræt fra HENDES øjenhøjde — gå ned på knæ eller ligefrem maven!",tag:"b"},
+    {id:"5d",text:"Fang galop med alle fire ben i luften — tag 50 billeder og find det bedste",tag:"d"},
+    {id:"5e",text:"Tag et billede der viser forholdet mellem dig og din hest — bed nogen hjælpe",tag:"b"},
+  ],
+  html:()=>`
+<div class="section">
+  <h2 class="section-h2">Fotografér på hestens niveau</h2>
+  <p>Den hyppigste fejl: man fotograferer heste <em>oppefra</em>. Resultatet ser fladt ud og viser ikke hestens imponerende proportioner. Gå ned på knæ — eller på maven! Det giver dramatik, kontakt og respekt for dyret.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseLowAngle}" alt="Hest fotograferet fra lav dramatisk vinkel" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Lav vinkel:</strong> Kameraet i hestens øjenhøjde — det giver hesten en imponerende, majestætisk størrelse. Gå ned på maven foran hesten og fotografér opad for det mest dramatiske resultat.</div>
+  </div>
+  <p class="tip">Prøv at fotografere liggende på maven foran hesten og kig opad. Det er et billede du aldrig vil se fra en nybegynder!</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">Øjet skal ALTID være skarpt</h2>
+  <p>I et portræt af et dyr gælder én ufravigelig regel: <strong>øjet skal altid være skarpt</strong>. Et skarpt øje skaber kontakt og liv. Et uskarpt øje — selv i et teknisk perfekt billede — virker koldt og livløst.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseEye}" alt="Hestens øje nærbillede" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Fokusér altid på øjet nærmest kameraet:</strong> iPhone: tryk direkte på øjet på skærmen. D800: ét fokuspunkt præcis på øjet. Se refleksionen af verden i pupillen — det er magisk.</div>
+  </div>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseEye2}" alt="Hestens øje ekstrem nærbillede" style="height:180px" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Ekstremt nærbillede:</strong> Hold kameraet helt tæt på øjet. Det er et af de mest kraftfulde billeder du kan tage — og du har adgang til det hver dag i stalden.</div>
+  </div>
+</div>
+<div class="section">
+  <h2 class="section-h2">Detaljer fortæller historier</h2>
+  <p>Nærbilleder af en hov, et mundstykke, en hånd der striger — disse detaljer fortæller livet i stalden bedre end brede oversigts-billeder. Øv dig i at se de <strong>små ting</strong>.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseMuzzle}" alt="Hest næse mundstykke detalje" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Detaljebilleder:</strong> Hvad fortæller denne detalje? Hvem tager sig af dette dyr? Detaljerne afslører en verden man normalt ikke ser.</div>
+  </div>
+</div>
+<div class="section">
+  <h2 class="section-h2">Timing — fang det perfekte øjeblik</h2>
+  <p>Det bedste galop-øjeblik er når alle fire ben er i luften. Det sker kortvarigt i hvert galopspring. Brug burst-mode og tag mange billeder — vælg bagefter!</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseGallop}" alt="Hest galop alle ben i luften" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Alle fire ben i luften:</strong> Det er HER! Det øjeblik der varer brøkdele af et sekund. Hold udløseren inde i burst-mode og tag 50 billeder — det er gratis på digital!</div>
+  </div>
+  <div class="photo-box">
+    <img src="${PHOTOS.horseRider}" alt="Rytter og hest" style="height:180px" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Rytter og hest:</strong> Forholdet mellem dig og din hest er det smukkeste motiv du har. Bed en ven fotografere jer to — den der er på hestens ryg er sværest at fotografere selv!</div>
+  </div>
+</div>
+`},
+{
+  id:5, num:"Modul 6", title:"Fortæl en Historie", sub:"Billedserier og reportage", color:"#4A2878",
+  signe:"Signe, du er nået til det modul de færreste amatørfotografer nogensinde når til. Et enkelt flot billede er imponerende. Men at fortælle en hel <em>historie</em> med billeder — det er rigtig fotografi. Klar til at tænke som en professionel billedreporter?",
+  tasks:[
+    {id:"6a",text:"En dag i stalden — tag en serie på 10-15 billeder fra morgen til aften",tag:"b"},
+    {id:"6b",text:"Tag ét bredt billede, ét mellembillede og ét nærbillede af SAMME sted",tag:"b"},
+    {id:"6c",text:"Fotografér en person naturligt og uposeret — fang dem midt i arbejdet",tag:"p"},
+    {id:"6d",text:"Vælg dine 5 absolutte yndlingsbilleder fra hele kurset — skriv hvad der gør hvert godt",tag:"b"},
+  ],
+  html:()=>`
+<div class="section">
+  <h2 class="section-h2">Bred · Mellembillede · Nærbillede</h2>
+  <p>Professionelle billedreportere bruger altid denne tredeling: <strong>Bredt billede</strong> viser stedet og sætter scenen. <strong>Mellembillede</strong> viser aktiviteten. <strong>Nærbillede</strong> viser den detalje der fortæller den indre historie.</p>
+  <div class="story-grid">
+    <div class="story-panel">
+      <img src="${PHOTOS.storyWide}" alt="Bredt billede" onerror="this.parentElement.style.display='none'">
+      <div class="story-lbl">BREDT — stedet</div>
+    </div>
+    <div class="story-panel">
+      <img src="${PHOTOS.storyMid}" alt="Mellembillede" onerror="this.parentElement.style.display='none'">
+      <div class="story-lbl">MELLEMBILLEDE — aktivitet</div>
+    </div>
+    <div class="story-panel">
+      <img src="${PHOTOS.storyClose}" alt="Nærbillede" onerror="this.parentElement.style.display='none'">
+      <div class="story-lbl">NÆRBILLEDE — detalje</div>
+    </div>
+  </div>
+  <p class="tip">Brug iPhone til billedserien — den er diskret og altid med. Fotografér naturligt og uformelt. De bedste reportage-billeder sker mens folk er travlt optaget af noget andet.</p>
+</div>
+<div class="section">
+  <h2 class="section-h2">En dag i stalden — din første serie</h2>
+  <p>Tag et billede på hvert tidspunkt af dagen — fra den tomme stald om morgenen til hesten der hviler i boksen om aftenen. <strong>Morgen:</strong> tom stald, halm, det første lys. <strong>Formiddag:</strong> fodring, striglen, sadling. <strong>Eftermiddag:</strong> ridning, arbejde i banen. <strong>Aften:</strong> afstigning, pleje, ro.</p>
+  <div class="photo-box">
+    <img src="${PHOTOS.reportage}" alt="Reportage fotografi" onerror="this.parentElement.style.display='none'">
+    <div class="photo-cap"><strong>Tænk som en journalist:</strong> Du besøger din stald for første gang. Hvad ville du vise en læser der aldrig har set en stald? Start med det store billede og arbejd dig ind mod de menneskelige detaljer.</div>
+  </div>
+</div>
+<div class="section">
+  <h2 class="section-h2">Redigering — det vigtige fravalg</h2>
+  <p>Når du har taget 100 billeder — vælg de 10 bedste. Det er <strong>redigering</strong>, og det er en af de vigtigste færdigheder en fotograf har. Spørg dig selv for hvert billede: Tilføjer dette noget nyt til historien? Er det teknisk godt nok?</p>
+  <p class="tip">En serie på 10 stærke billeder er langt mere imponerende end 100 middelmådige. Vær kritisk og modig i dit fravalg — det er tegn på modenhed og professionel tankegang.</p>
+</div>
+`},
+];
+
+// ─── STORAGE ─────────────────────────────────────────────────────────────────
+var _mem = {};
+function sget(k){try{var v=localStorage.getItem(k);return v!==null?v:(_mem[k]||null)}catch(e){return _mem[k]||null}}
+function sset(k,v){try{localStorage.setItem(k,v)}catch(e){}; _mem[k]=v}
+function getProgress(){try{return JSON.parse(sget('fs_prog')||'{}')}catch(e){return{}}}
+function saveProgress(p){sset('fs_prog',JSON.stringify(p))}
+function getNote(id){return sget('fs_note_'+id)||''}
+function saveNote(id,v){sset('fs_note_'+id,v)}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function modStats(m){
+  var p=getProgress();
+  var done=m.tasks.filter(function(t){return p[t.id]}).length;
+  return {done:done, total:m.tasks.length, pct:Math.round(done/m.tasks.length*100)};
+}
+function overallPct(){
+  var all=MODS.reduce(function(a,m){return a.concat(m.tasks)},[]);
+  var p=getProgress();
+  var done=all.filter(function(t){return p[t.id]}).length;
+  return all.length?Math.round(done/all.length*100):0;
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+var curMod=0;
+
+function startApp(){
+  var s=document.getElementById('splash');
+  s.classList.add('hide');
+  setTimeout(function(){
+    s.style.display='none';
+    showHome();
+  },400);
+}
+
+function showHome(){
+  document.getElementById('modscreen').style.display='none';
+  document.getElementById('home').style.display='block';
+  renderHome();
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  document.getElementById('modscreen').style.display='none';
+  document.getElementById('home').style.display='block';
+  renderHome();
+  window.scrollTo(0,0);
+}
+
+function openMod(id){
+  curMod=id;
+  document.getElementById('home').style.display='none';
+  document.getElementById('modscreen').style.display='block';
+  renderMod(id);
+  window.scrollTo(0,0);
+}
+
+// ─── RENDER HOME ─────────────────────────────────────────────────────────────
+function renderHome(){
+  var pct=overallPct();
+  document.getElementById('home-pct').textContent=pct+'%';
+  document.getElementById('home-prog').style.width=pct+'%';
+  var g=document.getElementById('mod-grid');
+  g.innerHTML='';
+  MODS.forEach(function(m){
+    var s=modStats(m);
+    var fin=s.done===s.total;
+    var card=document.createElement('div');
+    card.className='mc'+(fin?' done':'');
+    card.onclick=function(){openMod(m.id)};
+    card.innerHTML=
+      (fin?'<div class="done-badge">★ Klaret</div>':'')+
+      '<div class="mc-thumb" style="background:'+m.color+'">'+
+        '<div class="mc-num-big">'+(m.id+1)+'</div>'+
+        '<div class="mc-title-thumb">'+m.title+'</div>'+
+      '</div>'+
+      '<div class="mc-body">'+
+        '<div class="mc-num">'+m.num+'</div>'+
+        '<div class="mc-title">'+m.title+'</div>'+
+        '<div class="mc-sub">'+m.sub+'</div>'+
+        '<div class="mc-prog-row">'+
+          '<div class="mc-pbar"><div class="mc-pfill" style="width:'+s.pct+'%;background:'+(fin?'var(--green)':'var(--gold)')+'"></div></div>'+
+          '<div class="mc-plbl">'+s.done+'/'+s.total+'</div>'+
+        '</div>'+
+      '</div>';
+    g.appendChild(card);
+  });
+}
+
+// ─── RENDER MODULE ────────────────────────────────────────────────────────────
+function renderMod(id){
+  var m=MODS[id];
+  var s=modStats(m);
+  document.getElementById('tb-title').textContent=m.num+' · '+m.title;
+  document.getElementById('tb-badge').textContent=s.done+'/'+s.total;
+
+  var tagMap={b:'Begge',p:'iPhone',d:'D800'};
+  var tagCls={b:'tag-b',p:'tag-p',d:'tag-d'};
+  var p=getProgress();
+
+  var tasksHtml=m.tasks.map(function(t){
+    var done=!!p[t.id];
+    return '<div class="task-row'+(done?' done':'')+'" onclick="toggleTask(\''+t.id+'\','+id+')">'+
+      '<div class="task-check">'+(done?'✓':'')+'</div>'+
+      '<div class="task-txt">'+t.text+'</div>'+
+      '<span class="tag '+tagCls[t.tag]+'">'+tagMap[t.tag]+'</span>'+
+    '</div>';
+  }).join('');
+
+  var allDone=s.done===s.total;
+  var savedNote=getNote(id);
+
+  document.getElementById('mod-body').innerHTML=
+    '<div class="signe-intro">👋 &nbsp;'+m.signe+'</div>'+
+    m.html()+
+    '<div class="tasks-card">'+
+      '<div class="tasks-hd">'+
+        '<h3>📋 Opgaver</h3>'+
+        '<span class="topbar-badge" id="tasks-count">'+s.done+'/'+s.total+'</span>'+
+      '</div>'+
+      tasksHtml+
+      '<div class="done-cheer'+(allDone?' show':'')+'">'+
+        '<div class="done-cheer-icon">🌟</div>'+
+        '<h4>Godt klaret, Signe!</h4>'+
+        '<p>Modul gennemført — fortsæt til næste!</p>'+
+      '</div>'+
+    '</div>'+
+    '<div class="notes-card">'+
+      '<h3>📝 Mine noter</h3>'+
+      '<p class="notes-intro">Hvad var svært? Hvad var sjovt? Hvad vil du huske næste gang? Skriv her — kun til dig selv, medmindre du vil sende til papa.</p>'+
+      '<textarea class="notes-area" id="note-area" placeholder="Dine tanker om dette modul...">'+savedNote+'</textarea>'+
+      '<div class="notes-saved" id="notes-saved">✓ Gemt!</div>'+
+      '<div class="notes-btns">'+
+        '<button class="btn-save" onclick="doSaveNote('+id+')">Gem noter</button>'+
+        '<button class="btn-share" onclick="doShareNote('+id+',\''+m.num+': '+m.title+'\')">Send til Papa ✉️</button>'+
+      '</div>'+
+      '<div class="notes-privacy">🔒 Dine noter gemmes lokalt og deles ikke med nogen — medmindre du trykker "Send til Papa".</div>'+
+    '</div>'+
+    '<div class="mod-nav">'+
+      '<button class="nav-prev" onclick="openMod('+(id-1)+')" '+(id===0?'disabled':'')+'>← Forrige</button>'+
+      '<button class="nav-next" onclick="openMod('+(id+1)+')" '+(id===MODS.length-1?'disabled':'')+'>Næste →</button>'+
+    '</div>';
+}
+
+// ─── INTERACTIONS ─────────────────────────────────────────────────────────────
+function toggleTask(tid, modId){
+  var p=getProgress();
+  p[tid]=!p[tid];
+  saveProgress(p);
+  renderMod(modId);
+  window.scrollTo(0,window.scrollY); // stay put
+}
+
+function doSaveNote(id){
+  var ta=document.getElementById('note-area');
+  if(!ta) return;
+  saveNote(id, ta.value);
+  var msg=document.getElementById('notes-saved');
+  if(msg){msg.classList.add('show');setTimeout(function(){msg.classList.remove('show')},2200)}
+}
+
+function doShareNote(id, title){
+  doSaveNote(id);
+  var ta=document.getElementById('note-area');
+  var txt=ta?ta.value:'';
+  if(!txt.trim()){alert('Skriv nogle noter forst :)');return}
+  var sub=encodeURIComponent('Mine noter fra '+title+' — Fotoskolen');
+  var body=encodeURIComponent('Hej Papa! \n\nHer er mine noter fra '+title+':\n\n'+txt+'\n\nHilsen Signe');
+  window.location.href='mailto:?subject='+sub+'&body='+body;
+}
+
+// init
+document.getElementById('home').style.display='none';
+document.getElementById('modscreen').style.display='none';
+</script>
+</body>
+</html>
